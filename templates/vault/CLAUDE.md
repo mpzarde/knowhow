@@ -40,17 +40,32 @@ questions; he rarely edits wiki pages himself.
 - Every topic folder has an `index.md` listing its pages, one line each.
 - Keep the top-level `index.md` in sync with the topic folders.
 
+## Settings
+- git: {{GIT_SETTING}}
+  `on`: commit after every operation and follow the Git rules in this file. `off`: no
+  git; just write files. This setting overrides any commit step elsewhere.
+  Change it with `setup-kb.sh {{NAME}} --git` / `--no-git`, or when {{KB_USER}} asks.
+
 ## Operations
 - **Ingest**: see `/ingest` skill.
 - **Ask**: read `index.md` → topic `index.md` → pages. Answer from the wiki,
   citing pages. If the wiki lacks the answer, say so before using outside
   knowledge. Offer to file useful answers back as a page.
 - **Lint**: see `/lint` skill.
+- **Push**: see `/push` skill. Only when {{KB_USER}} asks.
 - After each operation: append one line to `log.md`
   (`YYYY-MM-DD | op | summary`), where `op` is one of `setup`, `ingest`,
-  `ask`, `lint`. Then stage only the files you touched (`git add <paths>`,
+  `ask`, `lint`. If git is on, then commit (see Git).
+
+## Git (only when `git: on`)
+- **Before an operation**, check `git status`. Changes you didn't make (e.g.
+  edits from Obsidian on another device) get their own commit first:
+  "Outside edits", staging those paths. Run the Boundaries secrets check on
+  them; if anything looks like a credential, ask instead of committing.
+- **After an operation**, stage only the files you touched (`git add <paths>`,
   never `-A`) and commit with a short message.
-- Never push automatically. Push only when {{KB_USER}} asks.
+- Never push automatically. Push only when {{KB_USER}} asks, via `/push`.
+- `.kb-state` is untracked and per machine; it records `last_push:`.
 
 ## Boundaries
 - This vault holds {{DOMAIN}} material only. Before writing any page from a

@@ -3,24 +3,41 @@
 ## Decisions
 - **Karpathy LLM-wiki pattern.** The agent writes and maintains the wiki;
   the user adds sources and asks questions. `raw/` is immutable.
-- **One vault per domain** (e.g. personal, a work org), each its own private repo, so
-  work and personal material never share a remote.
-- **Root router at `~/kb`.** The user never picks a vault: asks search all
+- **One vault per domain** (e.g. personal, a work org), so work and personal
+  material never share a remote or a sync account.
+- **Root router at `~/Documents/knowhow`.** The user never picks a vault: asks search all
   vaults, and `inbox/` files are routed by each vault's Boundaries.
 - **Root `CLAUDE.md` names no vaults.** It finds them by listing, so adding a
   vault never changes it.
 - **Tooling lives here, not in a vault.** Vaults hold knowledge only.
-- **Agents commit, never push.** Pushes are the user's call.
-- **Same rules for every vault.** The folder name is the domain; no kinds or
-  scope options. Domain detail, if needed, is a line in the vault's CLAUDE.md.
+- **Git is opt-in per vault (`- git: on|off` in its CLAUDE.md), default off.**
+  Obsidian Sync is the expected way to reach other devices; git is history.
+  When on, the agent commits per operation, so every ingest is one
+  reviewable, revertible change (Sync's history is per file). Settable at
+  setup or later (`--git` / `--no-git`, or by asking). The git repo is the
+  vault folder itself, not a copy: Sync skips `.git`, and a mirror would drift.
+- **Outside edits get their own commit.** Changes the agent didn't make
+  (e.g. phone edits via Sync) are committed separately before an operation.
+- **Agents commit, never push on their own.** Pushing is a `/push` skill run
+  only on request; it never forces or merges. Last push time lives in
+  untracked, per-machine `.kb-state`: a tracked file would leave the repo
+  one commit ahead after every push.
+- **Same rules for every vault**, except the git setting. The folder name is
+  the domain; no kinds or scope options. Domain detail, if needed, is a line
+  in the vault's CLAUDE.md.
 - **Route everywhere by default.** One global pointer to the kb root; opt out
   per session or per project (`kb: ignore <domain>`).
-- **Remotes are opt-in** via `--github` (gh, private repo `kb-<name>`).
+- **Remotes are opt-in** via `--github` (gh, private repo `kb-<name>`;
+  implies git on).
 
 ## Open
 - Skills are copied per vault, so they drift from templates and only show as
   slash commands inside a vault. Accepted for now; plain-language asks from
-  `~/kb` cover it. Fix later: kb-wide skills symlinked into `~/.claude/skills`.
+  `~/Documents/knowhow` cover it. Fix later: kb-wide skills symlinked into `~/.claude/skills`.
 - Template changes don't reach existing vaults. Update those by hand, or add
   a sync/diff command later.
 - Harness work: how other surfaces (Claude app, mobile) reach the vaults.
+  Obsidian Sync covers reading on mobile; cloud Claude sessions still need a
+  pushed git remote.
+- Sync-only vaults (`git: off`) have no whole-vault rollback; Sync's per-file
+  history is all there is.

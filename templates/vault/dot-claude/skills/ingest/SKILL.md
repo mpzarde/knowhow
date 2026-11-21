@@ -2,6 +2,7 @@
 name: ingest
 description: Ingest new or named files from raw/ into the wiki. Use when {{KB_USER}} says ingest, add this, or file this.
 ---
+0. If `git: on` (CLAUDE.md Settings): commit any outside edits first (CLAUDE.md, Git).
 1. Find the sources: files named by {{KB_USER}}, or files in `raw/` not yet listed
    in any page's `sources:` frontmatter.
 2. Read each source. Summarize its key claims, entities, and concepts.
@@ -9,5 +10,5 @@ description: Ingest new or named files from raw/ into the wiki. Use when {{KB_US
    otherwise create a page in the right topic folder (or `wiki/general/`).
 4. Add `[[wikilinks]]` both ways between related pages.
 5. Update the topic `index.md` and, if topics changed, the top-level `index.md`.
-6. Append to `log.md`, then commit.
+6. Append to `log.md`. If `git: on`, commit the files you touched.
 7. Report back in a few lines: pages created, pages updated, anything unclear.

@@ -1,8 +1,8 @@
 # Knowledge base root
 
 Each subfolder here with its own `CLAUDE.md` is a vault for one domain; the
-folder name is the domain. Each vault is a separate git repo, and inside it
-that vault's `CLAUDE.md` governs. Find vaults by listing; don't assume names.
+folder name is the domain. Inside a vault, its `CLAUDE.md` governs, including
+its `git: on|off` setting (on: the vault is its own git repo). Find vaults by listing; don't assume names.
 
 ## Domains
 Use every vault by default. Skip a domain only when the user says to ignore
@@ -26,6 +26,11 @@ it, in the session or in the current project's `CLAUDE.md`
 - If none fits, ask whether to create a vault (`setup-kb.sh <name>`). If more
   than one fits, or you're unsure, ask.
 
+## Push
+Only when the user asks ("push personal", "push all"). For each vault named
+(or every `git: on` vault for "all"), follow its `.claude/skills/push/SKILL.md`
+and report per vault: pushed, up to date, skipped (git off / no remote), or failed.
+
 ## Never
 - Link or copy one vault's pages into another vault.
-- Push any vault. Commits follow each vault's own rules.
+- Push a vault unless the user asks. Commits follow each vault's own rules.

@@ -1,24 +1,29 @@
 #!/usr/bin/env bash
-# setup-kb.sh — set up a knowledge base vault under ~/kb (Karpathy LLM-wiki pattern).
+# setup-kb.sh — set up a knowledge base vault under ~/Documents/knowhow (Karpathy LLM-wiki pattern).
 #
-#   setup-kb.sh <name>                    new vault ~/kb/<name>, local git repo
-#   setup-kb.sh <name> --github [repo]    ...plus a private GitHub repo, pushed
-#                                         (default repo: kb-<name>; works on existing vaults too)
-#   setup-kb.sh <name> --clone <url>      existing vault onto this machine
+#   setup-kb.sh <name>                    new vault ~/Documents/knowhow/<name> (git off)
+#   setup-kb.sh <name> --git              ...with git history: the agent commits after each operation
+#   setup-kb.sh <name> --no-git           turn git history off (leaves .git in place)
+#   setup-kb.sh <name> --github [repo]    git on, plus a private GitHub repo, pushed
+#                                         (default repo: kb-<name>)
+#   setup-kb.sh <name> --clone <url>      existing vault onto this machine (git on)
 #
+# --git, --no-git and --github also work on existing vaults.
 # The folder name is the domain (personal, acme, family...).
 # KB_USER: the name the agent uses for you (default: first word of git user.name).
-# KB_ROOT: the kb folder (default: ~/kb).
-# Safe to re-run: never overwrites existing files.
+# KB_ROOT: the kb folder (default: ~/Documents/knowhow). Refused if iCloud syncs it.
+# Safe to re-run: never overwrites existing files (only the git setting line changes).
 set -euo pipefail
 
-usage() { sed -n '2,12p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; exit "${1:-0}"; }
+usage() { sed -n '2,15p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; exit "${1:-0}"; }
 
-NAME="" URL="" GITHUB="" GH_REPO=""
+NAME="" URL="" GITHUB="" GH_REPO="" GIT_MODE=""
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --github) GITHUB=1; if [[ $# -gt 1 && "$2" != -* ]]; then GH_REPO="$2"; shift; fi; shift ;;
     --clone)  URL="${2:?--clone needs a git url}"; shift 2 ;;
+    --git)    [[ "$GIT_MODE" != off ]] || { echo "use --git or --no-git, not both" >&2; exit 1; }; GIT_MODE=on; shift ;;
+    --no-git) [[ "$GIT_MODE" != on ]]  || { echo "use --git or --no-git, not both" >&2; exit 1; }; GIT_MODE=off; shift ;;
     -h|--help) usage ;;
     -*) echo "unknown option: $1" >&2; usage 1 ;;
     *) [[ -z "$NAME" ]] || { echo "one vault name only" >&2; usage 1; }; NAME="$1"; shift ;;
@@ -27,13 +32,22 @@ done
 [[ -n "$NAME" ]] || usage 1
 [[ "$NAME" =~ ^[a-z0-9][a-z0-9-]*$ ]] || { echo "vault name must be lowercase kebab-case: $NAME" >&2; exit 1; }
 [[ -z "$URL" || -z "$GITHUB" ]] || { echo "use --clone or --github, not both" >&2; exit 1; }
+if [[ -n "$GITHUB$URL" ]]; then
+  [[ "$GIT_MODE" != off ]] || { echo "--github and --clone need git; drop --no-git" >&2; exit 1; }
+  GIT_MODE=on
+fi
 
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 TPL="$REPO/templates"
-KB_ROOT="${KB_ROOT:-$HOME/kb}"
+KB_ROOT="${KB_ROOT:-$HOME/Documents/knowhow}"
 VAULT="$KB_ROOT/$NAME"
 GH_REPO="${GH_REPO:-kb-$NAME}"
 
+# The git setting is the "- git: on|off" line in the vault's CLAUDE.md.
+git_setting() { perl -ne 'if (/^- git: (on|off)\b/) { print $1; exit }' "$VAULT/CLAUDE.md" 2>/dev/null || true; }
+if [[ -n "$GIT_MODE" ]]; then MODE="$GIT_MODE"
+elif [[ -f "$VAULT/CLAUDE.md" ]]; then MODE="$(git_setting)"   # empty: vault predates the setting
+else MODE=off; fi
 
 say()  { printf '\033[1;34m==>\033[0m %s\n' "$*"; }
 warn() { printf '\033[1;33m!!\033[0m  %s\n' "$*"; }
@@ -47,17 +61,20 @@ pkg() { # pkg <brew-name> <apt-name>
   [[ "$PKG" == "sudo apt-get install" ]] && echo "$2" || echo "$1"; }
 
 MISSING=() RECOMMEND=()
-command -v git  >/dev/null || MISSING+=("git            $PKG git")
-command -v perl >/dev/null || MISSING+=("perl           $PKG perl")
+command -v perl   >/dev/null || MISSING+=("perl           $PKG perl")
 command -v pandoc >/dev/null || MISSING+=("pandoc         $PKG pandoc  (converts non-text sources for ingest)")
-if command -v git >/dev/null; then
-  git config user.name  >/dev/null || MISSING+=("git user.name  git config --global user.name \"Your Name\"")
-  git config user.email >/dev/null || MISSING+=("git user.email git config --global user.email you@example.com")
+if [[ "$MODE" == on ]]; then
+  if ! command -v git >/dev/null; then MISSING+=("git            $PKG git")
+  else
+    git config user.name  >/dev/null || MISSING+=("git user.name  git config --global user.name \"Your Name\"")
+    git config user.email >/dev/null || MISSING+=("git user.email git config --global user.email you@example.com")
+  fi
 fi
 if [[ -n "$GITHUB" ]]; then
   if ! command -v gh >/dev/null; then MISSING+=("gh (--github)  $PKG gh")
   elif ! gh auth status >/dev/null 2>&1; then MISSING+=("gh sign-in     gh auth login"); fi
 fi
+[[ "$MODE" == on ]] || command -v git >/dev/null || RECOMMEND+=("git        for --git history: $PKG git")
 command -v claude    >/dev/null || RECOMMEND+=("claude     Claude Code, to run the kb: https://claude.com/claude-code")
 command -v pdftotext >/dev/null || RECOMMEND+=("pdftotext  reads large or scanned PDFs: $PKG $(pkg poppler poppler-utils)")
 [[ -n "$GITHUB" ]] || command -v gh >/dev/null || RECOMMEND+=("gh         for --github remotes: $PKG gh")
@@ -75,22 +92,41 @@ if [[ -z "$KB_USER" && -t 0 ]]; then read -rp "Your first name (the agent uses i
 [[ -n "$KB_USER" ]] || { echo "set KB_USER or git config user.name" >&2; exit 1; }
 DOMAIN="$(tr '[:lower:]' '[:upper:]' <<< "${NAME:0:1}")${NAME:1}"
 TITLE="$DOMAIN knowledge base" OWNER="$KB_USER's $DOMAIN knowledge base"
-export KB_USER KB_ROOT DOMAIN TITLE OWNER VAULT TODAY="$(date +%Y-%m-%d)"
+GIT_SETTING="${MODE:-off}"
+TODAY="$(date +%Y-%m-%d)"
+export NAME KB_USER KB_ROOT DOMAIN TITLE OWNER VAULT GIT_SETTING TODAY
 
 # fill: replace {{VAR}} with $VAR from the environment
 fill() { perl -pe 's/\{\{(\w+)\}\}/exists $ENV{$1} ? $ENV{$1} : "{{$1}}"/ge' "$1"; }
 
+CREATED=()  # vault files render made, to commit on git vaults
 # render <template> <dest>  (skips if dest exists)
 render() {
   if [[ -e "$2" ]]; then warn "exists, skipped: ${2#$HOME/}"; return; fi
   mkdir -p "$(dirname "$2")"
   fill "$1" > "$2"
+  CREATED+=("${2#$VAULT/}")
   say "created: ${2#$HOME/}"
 }
 
+# record_push: note the push time in .kb-state (untracked, per machine)
+record_push() {
+  local f="$VAULT/.kb-state" now; now="$(date +%Y-%m-%dT%H:%M:%S%z)"
+  if grep -q '^last_push:' "$f" 2>/dev/null; then perl -pi -e "s/^last_push:.*/last_push: $now/" "$f"
+  else echo "last_push: $now" >> "$f"; fi
+}
+
+# iCloud corrupts .git and fights Obsidian Sync: refuse a synced kb folder.
+icloud_on() { # icloud_on Desktop|Documents: is macOS "Desktop & Documents" sync on?
+  [[ "$(defaults read com.apple.finder "FXICloudDrive$1" 2>/dev/null)" == 1 ]]; }
 case "$KB_ROOT" in
-  "$HOME/Library/Mobile Documents"*|"$HOME/Documents"*|"$HOME/Desktop"*)
-    warn "kb path looks iCloud-synced — use a path outside Documents/Desktop"; exit 1 ;;
+  "$HOME/Library/Mobile Documents"*|"$HOME/Library/CloudStorage"*)
+    warn "$KB_ROOT is in a cloud-synced folder; pick another KB_ROOT"; exit 1 ;;
+  "$HOME/Documents"|"$HOME/Documents/"*|"$HOME/Desktop"|"$HOME/Desktop/"*)
+    top="${KB_ROOT#$HOME/}"; top="${top%%/*}"
+    if icloud_on "$top"; then
+      warn "iCloud syncs ~/$top on this Mac; turn that off or set KB_ROOT elsewhere"; exit 1
+    fi ;;
 esac
 
 # --- kb root -----------------------------------------------------------------
@@ -100,7 +136,7 @@ if [[ -L "$ROOT_MD" || -e "$ROOT_MD" ]]; then
   warn "exists, skipped: ${ROOT_MD#$HOME/}"
 else
   ln -s "$TPL/root/CLAUDE.md" "$ROOT_MD"
-  say "linked: ${ROOT_MD#$HOME/} -> knowhow/templates/root/CLAUDE.md"
+  say "linked: ${ROOT_MD#$HOME/} -> ${TPL#$HOME/}/root/CLAUDE.md"
 fi
 
 # --- vault -------------------------------------------------------------------
@@ -115,20 +151,49 @@ else
   mkdir -p "$VAULT/raw"
   touch "$VAULT/raw/.gitkeep"
   # templates/vault/** -> vault, with "dot-" path parts becoming "."
+  # On an existing vault this only adds missing files (e.g. new skills).
   while IFS= read -r -d '' src; do
     rel="${src#$TPL/vault/}"
     dest="$VAULT/$(perl -pe 's{(^|/)dot-}{$1.}g' <<< "$rel")"
     render "$src" "$dest"
   done < <(find "$TPL/vault" -type f -print0)
+fi
 
+# --- git setting -------------------------------------------------------------
+CHANGED=""
+CURRENT="$(git_setting)"
+if [[ -n "$GIT_MODE" && "$CURRENT" != "$GIT_MODE" ]]; then
+  if [[ -n "$CURRENT" ]]; then
+    GIT_MODE="$GIT_MODE" perl -pi -e 's/^- git: (on|off)\b/- git: $ENV{GIT_MODE}/' "$VAULT/CLAUDE.md"
+  else
+    # vault predates the setting: add the section
+    printf '\n## Settings\n' >> "$VAULT/CLAUDE.md"
+    perl -ne 'print if /^- git: / .. /^$/' <(GIT_SETTING="$GIT_MODE" fill "$TPL/vault/CLAUDE.md") \
+      | sed '/^$/d' >> "$VAULT/CLAUDE.md"
+  fi
+  echo "$TODAY | setup | git $GIT_MODE" >> "$VAULT/log.md"
+  CHANGED=1
+  say "git setting: $GIT_MODE"
+elif [[ -z "$CURRENT" && -f "$VAULT/CLAUDE.md" ]]; then
+  warn "vault has no git setting; re-run with --git or --no-git to set one"
+fi
+
+# --- git repo ----------------------------------------------------------------
+if [[ "$MODE" == on ]]; then
   [[ -d "$VAULT/.git" ]] || { git -C "$VAULT" init -q -b main; say "git repo initialized"; }
   if ! git -C "$VAULT" rev-parse -q --verify HEAD >/dev/null; then
     git -C "$VAULT" add -A
     git -C "$VAULT" commit -qm "Initial vault"
     say "first commit made"
-  else
-    warn "git repo already has commits, left as is"
+  elif [[ -n "$CHANGED" || ${#CREATED[@]} -gt 0 ]]; then
+    paths=(${CREATED[@]+"${CREATED[@]}"}); [[ -z "$CHANGED" ]] || paths+=(CLAUDE.md log.md)
+    git -C "$VAULT" add -- "${paths[@]}"
+    msg="Add files from knowhow templates"; [[ -z "$CHANGED" ]] || msg="Turn git history on"
+    if git -C "$VAULT" diff --cached --quiet -- "${paths[@]}"; then :
+    else git -C "$VAULT" commit -qm "$msg" -- "${paths[@]}"; say "committed: ${paths[*]}"; fi
   fi
+elif [[ "$MODE" == off && -n "$CHANGED" && -d "$VAULT/.git" ]]; then
+  warn "git off: the agent stops committing; .git left in place (delete it yourself if you want)"
 fi
 
 # --- GitHub remote -----------------------------------------------------------
@@ -139,6 +204,7 @@ if [[ -n "$GITHUB" ]]; then
     warn "no commits yet, skipped GitHub"
   else
     gh repo create "$GH_REPO" --private --source "$VAULT" --remote origin --push
+    record_push
     say "created private GitHub repo $GH_REPO and pushed"
   fi
 fi
@@ -161,6 +227,10 @@ cat <<EOF
 
 Done. Next:
   1. Drop files in $KB_ROOT/inbox/, then: cd "$KB_ROOT" && claude, "ingest the inbox"
-  2. Obsidian → Open folder as vault → $VAULT  (optional)
+  2. Obsidian → Open folder as vault → $VAULT  (optional; Obsidian Sync for other devices)
 EOF
-[[ -n "$GITHUB$URL" ]] || echo "  3. Back up: re-run with --github, or add your own remote"
+if [[ "$MODE" != on ]]; then
+  echo "  3. History: re-run with --git (local) or --github (backed up)"
+elif ! git -C "$VAULT" remote get-url origin >/dev/null 2>&1; then
+  echo "  3. Back up: re-run with --github, or add your own remote; then ask the agent to push"
+fi

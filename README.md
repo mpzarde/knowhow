@@ -3,22 +3,25 @@
 Tools to set up a Claude-maintained knowledge base: LLM wikis (Karpathy
 pattern) split into domain-segregated vaults, with one place to ask across them.
 
-- **Vaults** hold one domain each (personal, a work org, family history...).
-  Each is its own git repo with its own rules, so domains never share a remote.
+- **Vaults** hold one domain each (personal, a work org, family history...),
+  each with its own rules. Use Obsidian Sync to read them on other devices.
 - **Claude maintains the wiki.** You drop sources in; Claude writes and links
-  the pages, cites sources, and commits. It never pushes.
-- **One entry point.** From `~/kb` you ask across every vault, and files you
+  the pages and cites sources.
+- **Git history is opt-in, per vault.** With `git: on`, Claude commits after
+  every operation, so each ingest is one reviewable, revertible commit.
+  It pushes only when you ask.
+- **One entry point.** From `~/Documents/knowhow` you ask across every vault, and files you
   drop in `inbox/` are routed to the right vault.
 
 ```
-~/kb/
-  CLAUDE.md -> knowhow/templates/root/CLAUDE.md   # router across vaults
+~/Documents/knowhow/
+  CLAUDE.md -> ~/projects/knowhow/templates/root/CLAUDE.md   # router
   inbox/                                          # drop new sources here
-  personal/                                       # a vault (own repo)
+  personal/                                       # a vault (own repo if git: on)
     CLAUDE.md                                     # the vault's rules
     raw/                                          # sources, never edited
     wiki/                                         # Claude's pages, by topic
-    index.md  log.md  .claude/skills/             # map, history, /ingest /ask /lint
+    index.md  log.md  .claude/skills/             # map, history, /ingest /ask /lint /push
   acme/                                           # another domain
 ```
 
@@ -30,7 +33,7 @@ anything if a required one is missing, and prints install commands
 
 | | Needed for |
 |---|---|
-| git, with `user.name`/`user.email` set | required: every vault is a repo |
+| git, with `user.name`/`user.email` set | required with `--git`, `--github`, `--clone` |
 | perl | required: fills in templates (built into macOS) |
 | pandoc | required: converts .docx, .epub, .html and other non-text sources for ingest |
 | [gh](https://cli.github.com), signed in | required with `--github`; recommended otherwise |
@@ -46,25 +49,25 @@ anything if a required one is missing, and prints install commands
    ```
    ~/projects/knowhow/bin/setup-kb.sh personal --github
    ```
-   This creates `~/kb` with the router and `inbox/`, creates `~/kb/personal`
+   This creates `~/Documents/knowhow` with the router and `inbox/`, creates `~/Documents/knowhow/personal`
    as a git repo with a first commit, creates a private GitHub repo
    (`kb-personal`) and pushes to it, and adds a pointer to
    `~/.claude/CLAUDE.md` so Claude checks the kb from any project.
-   Leave out `--github` to stay local-only.
-3. **Add a source.** Drop a file (PDF, doc, note, web clip) in `~/kb/inbox/`.
+   Use `--git` instead for local history only, or neither for no git at all.
+3. **Add a source.** Drop a file (PDF, doc, note, web clip) in `~/Documents/knowhow/inbox/`.
 4. **Ingest it**
    ```
-   cd ~/kb && claude
+   cd ~/Documents/knowhow && claude
    > ingest the inbox
    ```
    Claude picks the vault, moves the file to that vault's `raw/`, writes the
-   pages, updates the indexes, and commits.
+   pages, updates the indexes, and (with `git: on`) commits.
 5. **Ask.** In the same session: `> what do I know about <topic>?` or
    `> where did I put <thing>?` You don't need to know which vault it's in:
    Claude searches all of them and says where the answer came from.
 
-Claude commits but never pushes; run `git push` in a vault when you want a
-backup. Check a vault's health now and then: `cd ~/kb/<vault> && claude`, then `/lint`.
+Claude never pushes on its own. Say "push personal" (or "push all") when you
+want a backup; see [Git and pushing](#git-and-pushing). Check a vault's health now and then: `cd ~/Documents/knowhow/<vault> && claude`, then `/lint`.
 
 ## Adding a domain
 
@@ -74,7 +77,7 @@ setup-kb.sh acme --github
 The folder name is the domain. Every vault gets the same rules: it holds only
 its own domain's material, and Claude asks when a source looks like it belongs
 elsewhere. Nothing else to configure; the router finds new vaults by listing
-`~/kb`.
+`~/Documents/knowhow`.
 
 To give Claude a clearer picture of a domain, add a line under Boundaries in
 the vault's `CLAUDE.md` (e.g. "Acme work: projects, clients, internal tools").
@@ -85,13 +88,37 @@ Every domain is used everywhere by default. To leave one out, say so:
 - **For a session:** "ignore personal".
 - **For a project:** add `kb: ignore personal` to that project's `CLAUDE.md`.
 
+## Git and pushing
+
+Each vault's `CLAUDE.md` has a setting, `- git: on|off`. New vaults are off.
+
+- **Turn it on or off, now or later:** `setup-kb.sh <name> --git` / `--no-git`,
+  or ask Claude to change it. Turning it on makes the folder a repo and commits;
+  turning it off leaves `.git` in place and Claude stops committing.
+- **With `git: on`:** Claude commits after each operation, staging only the
+  files it touched. Changes it didn't make (say, edits from Obsidian on your
+  phone) get their own "Outside edits" commit first.
+- **Pushing:** never automatic. Ask ("push personal", "push all", or `/push`
+  in a vault). Claude shows what will go, pushes, and never forces or
+  merges to make a push work; if the remote is ahead it stops and asks.
+  The time of each successful push goes in the vault's `.kb-state`
+  (untracked, per machine), so "when did I last push?" and `/lint` can
+  report it along with any unpushed commits.
+
+### With Obsidian Sync
+Git and Obsidian Sync can share a folder: Sync skips dot-folders such as
+`.git` and `.kb-state`. Sync carries the pages to your other devices; git
+keeps the history on the machine where Claude runs. Run Claude against a
+vault from one machine at a time, since Sync merges concurrent writes
+without asking.
+
 ## Remotes
 
-- `--github [repo]` creates a private repo under your `gh` account and pushes.
-  The default name is `kb-<name>`. It works on an existing vault too, and skips
-  if the vault already has a remote.
+- `--github [repo]` turns git on, creates a private repo under your `gh`
+  account and pushes. The default name is `kb-<name>`. It works on an existing
+  vault too, and skips if the vault already has a remote.
 - Prefer another host? Leave out `--github` and add your own remote:
-  `git -C ~/kb/<name> remote add origin <url> && git -C ~/kb/<name> push -u origin main`.
+  `git -C ~/Documents/knowhow/<name> remote add origin <url> && git -C ~/Documents/knowhow/<name> push -u origin main`.
 
 ## New machine
 
@@ -103,16 +130,20 @@ git clone https://github.com/mpzarde/knowhow.git ~/projects/knowhow
 
 ## Good to know
 - **Slash commands are per vault (accepted gap).** `/ingest`, `/ask` and
-  `/lint` only appear when Claude Code starts inside a vault. From `~/kb` or
+  `/lint` only appear when Claude Code starts inside a vault. From `~/Documents/knowhow` or
   any project, just ask in plain words ("ingest the inbox", "where did I put
   my lease?"); the router and global pointer handle it.
 - **Re-running is safe.** The script never overwrites a file.
 - **Template edits don't reach existing vaults.** Each vault's files are its
-  own after setup; edit them there. The router is the exception: it's a
-  symlink, so `git pull` in knowhow updates it everywhere.
+  own after setup; edit them there. Re-running `setup-kb.sh <name>` adds
+  files a vault is missing (like a new skill) but never changes existing ones.
+  The router is the exception: it's a symlink, so `git pull` in knowhow
+  updates it everywhere.
 - `KB_USER` sets the name Claude uses for you (default: first word of
-  `git config user.name`). `KB_ROOT` moves `~/kb`.
-- Keep `~/kb` out of iCloud-synced folders; the script refuses them.
+  `git config user.name`). `KB_ROOT` moves the kb (default `~/Documents/knowhow`).
+- The kb must not be in an iCloud-synced folder (it corrupts `.git` and
+  fights Obsidian Sync). The script refuses `~/Documents` if macOS
+  "Desktop & Documents" sync is on; turn that off or set `KB_ROOT` elsewhere.
 
 ## Layout
 - `bin/setup-kb.sh`: the setup script (`--help` for options).

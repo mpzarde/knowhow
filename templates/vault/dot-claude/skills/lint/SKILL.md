@@ -10,4 +10,9 @@ Check and report, then fix only what {{KB_USER}} approves:
 5. Pages with no `sources:` or stale `updated:` dates.
 6. Clusters of 3+ related pages in `wiki/general/` that could become a topic.
 7. Raw files never ingested.
-Report as a short list grouped by type. After approved fixes: log, commit.
+8. If `git: on`: uncommitted changes, commits not yet pushed
+   (`git rev-list --count @{u}..HEAD`; no upstream = never pushed), and the
+   last push time from `.kb-state` (none = not pushed from this machine).
+   Report only; push only if {{KB_USER}} asks (`/push`).
+Report as a short list grouped by type. After approved fixes: log, and
+commit if `git: on`.
