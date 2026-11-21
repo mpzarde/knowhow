@@ -22,6 +22,13 @@
   only on request; it never forces or merges. Last push time lives in
   untracked, per-machine `.kb-state`: a tracked file would leave the repo
   one commit ahead after every push.
+- **Converting an existing vault copies, then ingests.** Its notes become
+  `raw/` sources and the wiki is written from them, so workflows move to
+  knowhow instead of keeping two kinds of page. Copy only, never move or
+  overwrite. Top-level folders are the unit of choice; the vault's top-level
+  files are one more entry (non-recursive), so a cluttered root is easy to
+  include or skip. The kb itself can't be a source. Ingest runs in batches
+  of about 30 notes with check-ins, so a large vault isn't one giant run.
 - **Same rules for every vault**, except the git setting. The folder name is
   the domain; no kinds or scope options. Domain detail, if needed, is a line
   in the vault's CLAUDE.md.
@@ -39,5 +46,9 @@
 - Harness work: how other surfaces (Claude app, mobile) reach the vaults.
   Obsidian Sync covers reading on mobile; cloud Claude sessions still need a
   pushed git remote.
+- Imported notes' `[[links]]` are remapped to wiki pages by the agent as it
+  goes; a link to a note not yet ingested stays unlinked until it is.
+- The import skill hard-codes the knowhow repo path at setup; moving the repo
+  means re-rendering or editing it.
 - Sync-only vaults (`git: off`) have no whole-vault rollback; Sync's per-file
   history is all there is.

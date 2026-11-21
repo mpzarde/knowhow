@@ -21,7 +21,7 @@ pattern) split into domain-segregated vaults, with one place to ask across them.
     CLAUDE.md                                     # the vault's rules
     raw/                                          # sources, never edited
     wiki/                                         # Claude's pages, by topic
-    index.md  log.md  .claude/skills/             # map, history, /ingest /ask /lint /push
+    index.md  log.md  .claude/skills/             # map, history, /ingest /ask /lint /push /import
   acme/                                           # another domain
 ```
 
@@ -68,6 +68,28 @@ anything if a required one is missing, and prints install commands
 
 Claude never pushes on its own. Say "push personal" (or "push all") when you
 want a backup; see [Git and pushing](#git-and-pushing). Check a vault's health now and then: `cd ~/Documents/knowhow/<vault> && claude`, then `/lint`.
+
+## Converting an existing vault
+
+Already keep notes in Obsidian (or any folder of notes)? Bring them over:
+```
+cd ~/Documents/knowhow && claude
+> convert ~/Documents/MyVault
+```
+1. Claude scans it and shows each top-level folder (notes, docs, media,
+   size, newest file, whether it's already imported). Files at the top of
+   the vault are one entry, `(root)`, without its subfolders. Dot-folders
+   like `.obsidian` are skipped.
+2. You pick the folders, and which vault each goes to.
+3. They're **copied** into that vault's `raw/<vault-name>/<folder>/`. The
+   original is never changed and nothing in the kb is overwritten, so it's
+   safe to re-run.
+4. Claude ingests one folder at a time, in batches of about 30 notes,
+   checking in between. Your notes become sources; the wiki is written
+   from them, citing back to each note.
+
+Inside a vault, `/import <path>` does the same for that vault only. The
+scan and copy are `bin/kb-import.sh` if you want to run them yourself.
 
 ## Adding a domain
 
@@ -147,6 +169,7 @@ git clone https://github.com/mpzarde/knowhow.git ~/projects/knowhow
 
 ## Layout
 - `bin/setup-kb.sh`: the setup script (`--help` for options).
+- `bin/kb-import.sh`: scans an existing vault and copies chosen folders into a kb vault.
 - `templates/root/CLAUDE.md`: the router.
 - `templates/vault/`: files for a new vault. `dot-` becomes `.` in paths;
   `{{VAR}}` is filled in.

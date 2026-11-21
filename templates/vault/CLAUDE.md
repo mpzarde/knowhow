@@ -53,9 +53,10 @@ questions; he rarely edits wiki pages himself.
   knowledge. Offer to file useful answers back as a page.
 - **Lint**: see `/lint` skill.
 - **Push**: see `/push` skill. Only when {{KB_USER}} asks.
+- **Import**: see `/import` skill. Converts an existing notes vault.
 - After each operation: append one line to `log.md`
   (`YYYY-MM-DD | op | summary`), where `op` is one of `setup`, `ingest`,
-  `ask`, `lint`. If git is on, then commit (see Git).
+  `ask`, `lint`, `push`, `import`. If git is on, then commit (see Git).
 
 ## Git (only when `git: on`)
 - **Before an operation**, check `git status`. Changes you didn't make (e.g.

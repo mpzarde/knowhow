@@ -94,7 +94,8 @@ DOMAIN="$(tr '[:lower:]' '[:upper:]' <<< "${NAME:0:1}")${NAME:1}"
 TITLE="$DOMAIN knowledge base" OWNER="$KB_USER's $DOMAIN knowledge base"
 GIT_SETTING="${MODE:-off}"
 TODAY="$(date +%Y-%m-%d)"
-export NAME KB_USER KB_ROOT DOMAIN TITLE OWNER VAULT GIT_SETTING TODAY
+KNOWHOW="$REPO"
+export NAME KB_USER KB_ROOT DOMAIN TITLE OWNER VAULT GIT_SETTING TODAY KNOWHOW
 
 # fill: replace {{VAR}} with $VAR from the environment
 fill() { perl -pe 's/\{\{(\w+)\}\}/exists $ENV{$1} ? $ENV{$1} : "{{$1}}"/ge' "$1"; }

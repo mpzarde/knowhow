@@ -26,6 +26,17 @@ it, in the session or in the current project's `CLAUDE.md`
 - If none fits, ask whether to create a vault (`setup-kb.sh <name>`). If more
   than one fits, or you're unsure, ask.
 
+## Import an existing vault
+When the user asks to import or convert a notes vault or folder, it's copied,
+never moved or changed. Anything inside this kb folder can't be imported.
+- The tool is `bin/kb-import.sh` in the knowhow repo, found through this
+  file's symlink: `"$(dirname "$(readlink CLAUDE.md)")/../../bin/kb-import.sh"`.
+- Scan it: `kb-import.sh scan <path>`. `(root)` is the files at its top only;
+  subfolders are separate entries.
+- Ask which entries to include and which vault each goes to (suggest one from
+  a few sample notes). If none fits, offer `setup-kb.sh <name>`.
+- For each vault, follow its `.claude/skills/import/SKILL.md` from step 3.
+
 ## Push
 Only when the user asks ("push personal", "push all"). For each vault named
 (or every `git: on` vault for "all"), follow its `.claude/skills/push/SKILL.md`
