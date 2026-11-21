@@ -37,7 +37,7 @@ anything if a required one is missing, and prints install commands
 | perl | required: fills in templates (built into macOS) |
 | pandoc | recommended: converts .docx, .epub, .html and other non-text sources for ingest |
 | [gh](https://cli.github.com), signed in | required with `--github`; recommended otherwise |
-| [Claude Code](https://claude.com/claude-code) | recommended: runs the kb |
+| [Claude Code](https://claude.com/claude-code), CLI or Claude desktop app | needed to use the kb, not to set it up; setup warns if neither is found |
 | pdftotext (poppler) | recommended: large or scanned PDFs |
 | [Obsidian](https://obsidian.md) | optional: browsing vaults |
 

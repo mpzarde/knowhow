@@ -74,11 +74,18 @@ if [[ -n "$GITHUB" ]]; then
   elif ! gh auth status >/dev/null 2>&1; then MISSING+=("gh sign-in     gh auth login"); fi
 fi
 [[ "$MODE" == on ]] || command -v git >/dev/null || RECOMMEND+=("git        for --git history: $PKG git")
-command -v claude    >/dev/null || RECOMMEND+=("claude     Claude Code, to run the kb: https://claude.com/claude-code")
 command -v pandoc    >/dev/null || RECOMMEND+=("pandoc     converts .docx, .epub, .html for ingest: $PKG pandoc")
 command -v pdftotext >/dev/null || RECOMMEND+=("pdftotext  reads large or scanned PDFs: $PKG $(pkg poppler poppler-utils)")
 [[ -n "$GITHUB" ]] || command -v gh >/dev/null || RECOMMEND+=("gh         for --github remotes: $PKG gh")
 
+# Claude: not needed to set up, but needed to use the kb (CLI or desktop app)
+HAS_CLI="" HAS_APP=""
+command -v claude >/dev/null && HAS_CLI=1
+[[ -d /Applications/Claude.app || -d "$HOME/Applications/Claude.app" ]] && HAS_APP=1
+if [[ -z "$HAS_CLI$HAS_APP" ]]; then
+  warn "Claude not found: not needed for setup, but needed to use the kb"
+  printf '      %s\n' "install Claude Code (https://claude.com/claude-code) or the Claude desktop app"
+fi
 if [[ ${#RECOMMEND[@]} -gt 0 ]]; then
   warn "recommended, not installed:"; printf '      %s\n' "${RECOMMEND[@]}"
 fi
@@ -224,12 +231,13 @@ if grep -qE '<!-- kb-pointer(:[a-z0-9-]+)? -->' "$GLOBAL" 2>/dev/null && grep -v
   warn "~/.claude/CLAUDE.md has older per-vault kb pointers; remove those blocks"
 fi
 
-cat <<EOF
-
-Done. Next:
-  1. Drop files in $KB_ROOT/inbox/, then: cd "$KB_ROOT" && claude, "ingest the inbox"
-  2. Obsidian → Open folder as vault → $VAULT  (optional; Obsidian Sync for other devices)
-EOF
+printf '\nDone. Next:\n'
+if [[ -n "$HAS_CLI" || -z "$HAS_APP" ]]; then
+  echo "  1. Drop files in $KB_ROOT/inbox/, then: cd \"$KB_ROOT\" && claude, \"ingest the inbox\""
+else
+  echo "  1. Drop files in $KB_ROOT/inbox/, then open $KB_ROOT in the Claude app (Code), \"ingest the inbox\""
+fi
+echo "  2. Obsidian → Open folder as vault → $VAULT  (optional; Obsidian Sync for other devices)"
 if [[ "$MODE" != on ]]; then
   echo "  3. History: re-run with --git (local) or --github (backed up)"
 elif ! git -C "$VAULT" remote get-url origin >/dev/null 2>&1; then
