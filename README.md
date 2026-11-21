@@ -35,7 +35,7 @@ anything if a required one is missing, and prints install commands
 |---|---|
 | git, with `user.name`/`user.email` set | required with `--git`, `--github`, `--clone` |
 | perl | required: fills in templates (built into macOS) |
-| pandoc | required: converts .docx, .epub, .html and other non-text sources for ingest |
+| pandoc | recommended: converts .docx, .epub, .html and other non-text sources for ingest |
 | [gh](https://cli.github.com), signed in | required with `--github`; recommended otherwise |
 | [Claude Code](https://claude.com/claude-code) | recommended: runs the kb |
 | pdftotext (poppler) | recommended: large or scanned PDFs |

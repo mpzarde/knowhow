@@ -62,7 +62,6 @@ pkg() { # pkg <brew-name> <apt-name>
 
 MISSING=() RECOMMEND=()
 command -v perl   >/dev/null || MISSING+=("perl           $PKG perl")
-command -v pandoc >/dev/null || MISSING+=("pandoc         $PKG pandoc  (converts non-text sources for ingest)")
 if [[ "$MODE" == on ]]; then
   if ! command -v git >/dev/null; then MISSING+=("git            $PKG git")
   else
@@ -76,6 +75,7 @@ if [[ -n "$GITHUB" ]]; then
 fi
 [[ "$MODE" == on ]] || command -v git >/dev/null || RECOMMEND+=("git        for --git history: $PKG git")
 command -v claude    >/dev/null || RECOMMEND+=("claude     Claude Code, to run the kb: https://claude.com/claude-code")
+command -v pandoc    >/dev/null || RECOMMEND+=("pandoc     converts .docx, .epub, .html for ingest: $PKG pandoc")
 command -v pdftotext >/dev/null || RECOMMEND+=("pdftotext  reads large or scanned PDFs: $PKG $(pkg poppler poppler-utils)")
 [[ -n "$GITHUB" ]] || command -v gh >/dev/null || RECOMMEND+=("gh         for --github remotes: $PKG gh")
 
