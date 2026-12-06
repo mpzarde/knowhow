@@ -150,6 +150,14 @@ git clone https://github.com/mpzarde/knowhow.git ~/projects/knowhow
 ~/projects/knowhow/bin/setup-kb.sh acme --clone <acme-vault-url>
 ```
 
+Vaults that reach the machine by Obsidian Sync instead: once Sync has
+brought them into `~/Documents/knowhow`, run `setup-kb.sh <name>` for each.
+Sync skips dotfiles, so this puts back what it leaves out (the vault's
+`.claude/skills/`, `.gitignore`) and the router; it changes nothing else.
+For a `git: on` vault it also starts a git repo on this machine, separate
+from the other machine's history; keep running Claude on that vault from
+one machine (see [With Obsidian Sync](#with-obsidian-sync)).
+
 ## Handoffs
 
 [handoff](https://github.com/mpzarde/handoff) passes work between machines and

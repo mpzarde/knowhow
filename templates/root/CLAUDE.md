@@ -25,6 +25,9 @@ it, in the session or in the current project's `CLAUDE.md`
   whose domain fits (folder name, `index.md`, existing pages).
 - If one vault clearly fits, move the file into its `raw/`, then follow that
   vault's `.claude/skills/ingest/SKILL.md`.
+- Handoff notes (`handoff-<id>.md`, with `repo:` and `branch:` in their
+  frontmatter) go to `raw/handoffs/<repo>/<id>.md` in the vault, so ingest
+  treats them as project notes.
 - If none fits, ask whether to create a vault (`setup-kb.sh <name>`). If more
   than one fits, or you're unsure, ask.
 
