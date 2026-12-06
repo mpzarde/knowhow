@@ -42,13 +42,14 @@ never moved or changed. Anything inside this kb folder can't be imported.
   a few sample notes). If none fits, offer `setup-kb.sh <name>`.
 - For each vault, follow its `.claude/skills/import/SKILL.md` from step 3.
 
-## Push
-Only when the user asks ("push personal", "push all"). For each vault named
+## Push and pull
+Only when the user asks ("push personal", "pull all"). For each vault named
 (or every `git: on` vault for "all"), follow its `.claude/skills/push/SKILL.md`
-and report per vault: pushed, up to date, skipped (git off / no remote), or failed.
+or `.claude/skills/pull/SKILL.md`, and report per vault: done, up to date,
+skipped (git off / no remote), diverged, or failed.
 
 ## Never
 - Link or copy one vault's pages into another vault.
-- Push a vault unless the user asks. Commits follow each vault's own rules.
+- Push or pull a vault unless the user asks. Commits follow each vault's own rules.
 - Edit, move, ingest or commit anything in a vault's `handoffs/`: the handoff
   tool manages it, and files finished notes into `raw/handoffs/` itself.

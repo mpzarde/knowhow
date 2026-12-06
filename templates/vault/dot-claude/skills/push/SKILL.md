@@ -15,7 +15,8 @@ description: Push this vault's commits to its git remote and record when. Use wh
    replace or add the line `last_push: <date +%Y-%m-%dT%H:%M:%S%z>`.
    Report how many commits went.
 7. On failure, report the error and stop. If the remote has commits this
-   vault doesn't, say so and ask {{KB_USER}} how to proceed.
+   vault doesn't, say so and suggest `/pull` first; if that says the two
+   have diverged, ask {{KB_USER}} how to proceed.
 
 Asked only "when did I last push?": read `last_push` from `.kb-state` and give
 the count of unpushed commits (`git rev-list --count @{u}..HEAD`).

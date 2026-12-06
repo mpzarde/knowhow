@@ -11,8 +11,9 @@ Check and report, then fix only what {{KB_USER}} approves:
 6. Clusters of 3+ related pages in `wiki/general/` that could become a topic.
 7. Raw files never ingested.
 8. If `git: on`: uncommitted changes, commits not yet pushed
-   (`git rev-list --count @{u}..HEAD`; no upstream = never pushed), and the
-   last push time from `.kb-state` (none = not pushed from this machine).
-   Report only; push only if {{KB_USER}} asks (`/push`).
+   (`git rev-list --count @{u}..HEAD`; no upstream = never pushed), commits
+   on the remote not pulled yet (`git rev-list --count HEAD..@{u}`, as of the
+   last fetch), and the last push and pull times from `.kb-state`.
+   Report only; push or pull only if {{KB_USER}} asks (`/push`, `/pull`).
 Report as a short list grouped by type. After approved fixes: log, and
 commit if `git: on`.

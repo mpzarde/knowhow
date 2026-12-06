@@ -23,7 +23,7 @@ pattern) split into domain-segregated vaults, with one place to ask across them.
     CLAUDE.md                                     # the vault's rules
     raw/                                          # sources, never edited
     wiki/                                         # Claude's pages, by topic
-    index.md  log.md  .claude/skills/             # map, history, /ingest /ask /lint /push /import
+    index.md  log.md  .claude/skills/             # map, history, /ingest /ask /lint /push /pull /import
   acme/                                           # another domain
 ```
 
@@ -69,7 +69,7 @@ anything if a required one is missing, and prints install commands
    Claude searches all of them and says where the answer came from.
 
 Claude never pushes on its own. Say "push personal" (or "push all") when you
-want a backup; see [Git and pushing](#git-and-pushing). Check a vault's health now and then: `cd ~/Documents/knowhow/<vault> && claude`, then `/lint`.
+want a backup; see [Git, pushing and pulling](#git-pushing-and-pulling). Check a vault's health now and then: `cd ~/Documents/knowhow/<vault> && claude`, then `/lint`.
 
 ## Converting an existing vault
 
@@ -112,7 +112,7 @@ Every domain is used everywhere by default. To leave one out, say so:
 - **For a session:** "ignore personal".
 - **For a project:** add `kb: ignore personal` to that project's `CLAUDE.md`.
 
-## Git and pushing
+## Git, pushing and pulling
 
 Each vault's `CLAUDE.md` has a setting, `- git: on|off`. New vaults are off.
 
@@ -125,16 +125,21 @@ Each vault's `CLAUDE.md` has a setting, `- git: on|off`. New vaults are off.
 - **Pushing:** never automatic. Ask ("push personal", "push all", or `/push`
   in a vault). Claude shows what will go, pushes, and never forces or
   merges to make a push work; if the remote is ahead it stops and asks.
-  The time of each successful push goes in the vault's `.kb-state`
+- **Pulling:** also only when you ask ("pull personal", "pull all", or
+  `/pull`), to get what another machine pushed. Fast-forward only: if both
+  machines have new commits, or your uncommitted edits touch the same
+  files, Claude stops and shows you rather than merging or stashing.
+- The times of the last push and pull go in the vault's `.kb-state`
   (untracked, per machine), so "when did I last push?" and `/lint` can
-  report it along with any unpushed commits.
+  report them along with unpushed and unpulled commits. Neither writes to
+  `log.md`, so neither leaves a commit behind.
 
 ### Git or Obsidian Sync, not both
 Each vault uses one way to reach your other devices:
 - **`git: off`: Obsidian Sync.** Add the vault to Sync; history is Sync's
   per-file version history.
 - **`git: on`: git.** Push from one machine, `--clone` (first time) or
-  `git pull` on the others. Keep the vault out of Obsidian Sync: Sync skips
+  pull ("pull personal", `/pull`) on the others. Keep the vault out of Obsidian Sync: Sync skips
   `.git`, so it would carry the files without their history, and both
   would be moving the same changes. Obsidian itself is fine for reading.
 

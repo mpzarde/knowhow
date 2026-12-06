@@ -77,11 +77,13 @@ has `repo:` (the project), `branch:`, `created:` and `picked_up:`.
   project, also read its open notes in `handoffs/` (`status: open`), which
   are newer than the wiki, and say which you used.
 - **Lint**: see `/lint` skill.
-- **Push**: see `/push` skill. Only when {{KB_USER}} asks.
+- **Push** and **Pull**: see `/push` and `/pull`. Only when {{KB_USER}} asks.
 - **Import**: see `/import` skill. Converts an existing notes vault.
 - After each operation: append one line to `log.md`
   (`YYYY-MM-DD | op | summary`), where `op` is one of `setup`, `ingest`,
-  `ask`, `lint`, `push`, `import`. If git is on, then commit (see Git).
+  `ask`, `lint`, `import`. If git is on, then commit (see Git). Push and
+  pull aren't logged: they record their time in `.kb-state` instead, so
+  neither leaves a commit behind.
 
 ## Git (only when `git: on`)
 - **Before an operation**, check `git status`. Changes you didn't make (e.g.
@@ -90,8 +92,10 @@ has `repo:` (the project), `branch:`, `created:` and `picked_up:`.
   them; if anything looks like a credential, ask instead of committing.
 - **After an operation**, stage only the files you touched (`git add <paths>`,
   never `-A`) and commit with a short message.
-- Never push automatically. Push only when {{KB_USER}} asks, via `/push`.
-- `.kb-state` is untracked and per machine; it records `last_push:`.
+- Never push or pull automatically: only when {{KB_USER}} asks, via `/push`
+  and `/pull`. Neither ever merges, rebases, resets or force-pushes.
+- `.kb-state` is untracked and per machine; it records `last_push:` and
+  `last_pull:`.
 
 ## Boundaries
 - This vault holds {{DOMAIN}} material only. Before writing any page from a

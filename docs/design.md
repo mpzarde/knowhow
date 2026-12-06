@@ -24,8 +24,11 @@
 - **Outside edits get their own commit.** Changes the agent didn't make
   (e.g. the user's edits in Obsidian) are committed separately before an
   operation.
-- **Agents commit, never push on their own.** Pushing is a `/push` skill run
-  only on request; it never forces or merges. Last push time lives in
+- **Agents commit, never push or pull on their own.** `/push` and `/pull`
+  run only on request; pull is fast-forward only, and neither forces,
+  merges, rebases or stashes: a diverged vault stops and asks. Neither
+  writes a `log.md` line, which would leave a commit behind. Last push and
+  pull times live in
   untracked, per-machine `.kb-state`: a tracked file would leave the repo
   one commit ahead after every push.
 - **Converting an existing vault copies, then ingests.** Its notes become
