@@ -3,6 +3,7 @@
 .obsidian/cache
 .trash/
 .kb-state
+/handoffs/
 
 # secrets backstop (the wiki must never hold these)
 .env

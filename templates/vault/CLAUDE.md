@@ -11,6 +11,11 @@ questions; he rarely edits wiki pages himself.
 - `wiki/general/` Catch-all for material with no clear topic yet.
 - `index.md`     Top-level map: one line per topic folder, with a short summary.
 - `log.md`       Append-only record of every operation.
+- `handoffs/`    Live notes from the handoff tool (work passed between machines
+                 and agents), if it keeps its store here. Not sources: never edit,
+                 move, ingest or commit them (they're gitignored); handoff manages them.
+- `raw/handoffs/` Finished handoff notes, filed by `handoff done`, by project.
+                 Sources like any other; see Projects.
 
 ## Page rules
 - One concept, entity, or question per page. Filenames in kebab-case.
@@ -46,11 +51,29 @@ questions; he rarely edits wiki pages himself.
   git; just write files. This setting overrides any commit step elsewhere.
   Change it with `setup-kb.sh {{NAME}} --git` / `--no-git`, or when {{KB_USER}} asks.
 
+## Projects
+Handoff notes (`raw/handoffs/<project>/<id>.md`) are working notes about
+{{KB_USER}}'s projects: goal, state, decisions, next steps. Their frontmatter
+has `repo:` (the project), `branch:`, `created:` and `picked_up:`.
+- The first handoff note creates the `wiki/projects/` topic folder (its
+  `index.md`, and a line in the top-level `index.md`) without asking.
+- Keep one page per project in `wiki/projects/`, named after the last part of
+  `repo:` (owner and name if two would clash), with `repo:` in its frontmatter.
+  Sections: What it is · Current state · Decisions · Open questions · History.
+- Current state comes from the newest note, dated, with its branch. Decisions
+  accumulate, dated, with the why and what was ruled out. When a later note
+  changes a decision, mark the old one superseded; that isn't a conflict.
+- History: one line per note: date, branch, title, `(raw/handoffs/...)`.
+- Leave out commands, file paths and next steps that no longer matter once
+  the work moved on; keep what someone would want months later.
+
 ## Operations
 - **Ingest**: see `/ingest` skill.
 - **Ask**: read `index.md` → topic `index.md` → pages. Answer from the wiki,
   citing pages. If the wiki lacks the answer, say so before using outside
-  knowledge. Offer to file useful answers back as a page.
+  knowledge. Offer to file useful answers back as a page. For the state of a
+  project, also read its open notes in `handoffs/` (`status: open`), which
+  are newer than the wiki, and say which you used.
 - **Lint**: see `/lint` skill.
 - **Push**: see `/push` skill. Only when {{KB_USER}} asks.
 - **Import**: see `/import` skill. Converts an existing notes vault.

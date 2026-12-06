@@ -10,6 +10,9 @@ description: Ingest new or named files from raw/ into the wiki. Use when {{KB_US
    Convert .docx, .epub, .html and similar with `pandoc`, and large or scanned
    PDFs with `pdftotext`. If the tool isn't installed, skip that file, say so,
    and suggest the install (`brew install pandoc` / `brew install poppler`).
+   Handoff notes (`raw/handoffs/`): update the project's page in
+   `wiki/projects/` instead, as `CLAUDE.md` § Projects says, oldest note
+   first; then go on to any concepts worth their own page.
 3. For each concept or entity: update the existing page if one exists,
    otherwise create a page in the right topic folder (or `wiki/general/`).
 4. Add `[[wikilinks]]` both ways between related pages.

@@ -14,6 +14,8 @@ it, in the session or in the current project's `CLAUDE.md`
 - If the indexes don't answer it, search every vault's `wiki/` and `raw/`
   (page text and file names) before saying it isn't there.
 - For "where did I put X" questions, give the vault and file path.
+- For the state of a project, read `wiki/projects/` in each vault and the
+  open handoff notes in its `handoffs/` folder, if any.
 - Cite pages with the vault prefix (`personal/wiki/...`). Say when an answer
   draws on more than one vault.
 - To file an answer back, pick one vault and follow its rules.
@@ -45,3 +47,5 @@ and report per vault: pushed, up to date, skipped (git off / no remote), or fail
 ## Never
 - Link or copy one vault's pages into another vault.
 - Push a vault unless the user asks. Commits follow each vault's own rules.
+- Edit, move, ingest or commit anything in a vault's `handoffs/`: the handoff
+  tool manages it, and files finished notes into `raw/handoffs/` itself.

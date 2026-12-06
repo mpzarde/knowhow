@@ -150,6 +150,16 @@ git clone https://github.com/mpzarde/knowhow.git ~/projects/knowhow
 ~/projects/knowhow/bin/setup-kb.sh acme --clone <acme-vault-url>
 ```
 
+## Handoffs
+
+[handoff](https://github.com/mpzarde/handoff) passes work between machines and
+coding agents as short notes. Keep its store in a vault
+(`handoff init --kb <vault>`) and each finished note is filed into that
+vault's `raw/handoffs/`; ingest keeps a page per project in `wiki/projects/`,
+and you can ask "what's the state of <project>?" from `~/Documents/knowhow`.
+Live notes in `<vault>/handoffs/` travel with Obsidian Sync and are
+gitignored.
+
 ## Good to know
 - **Slash commands are per vault (accepted gap).** `/ingest`, `/ask` and
   `/lint` only appear when Claude Code starts inside a vault. From `~/Documents/knowhow` or

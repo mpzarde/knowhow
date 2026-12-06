@@ -36,6 +36,11 @@
   per session or per project (`kb: ignore <domain>`).
 - **Remotes are opt-in** via `--github` (gh, private repo `kb-<name>`;
   implies git on).
+- **Handoff notes are project sources.** The handoff tool can keep its store
+  in a vault (`handoffs/`: live, tool-owned, gitignored, carried by Sync) and
+  files finished notes into `raw/handoffs/<project>/`, where the normal
+  ingest finds them. Ingest keeps one `wiki/projects/` page per project;
+  asks read it plus open notes.
 
 ## Open
 - Skills are copied per vault, so they drift from templates and only show as
@@ -52,3 +57,5 @@
   means re-rendering or editing it.
 - Sync-only vaults (`git: off`) have no whole-vault rollback; Sync's per-file
   history is all there is.
+- Handoffs go to one vault. Routing work and personal projects to their own
+  vaults (by repo owner, say) is the next step if both are used.
