@@ -11,13 +11,19 @@
   vault never changes it.
 - **Tooling lives here, not in a vault.** Vaults hold knowledge only.
 - **Git is opt-in per vault (`- git: on|off` in its CLAUDE.md), default off.**
-  Obsidian Sync is the expected way to reach other devices; git is history.
   When on, the agent commits per operation, so every ingest is one
   reviewable, revertible change (Sync's history is per file). Settable at
   setup or later (`--git` / `--no-git`, or by asking). The git repo is the
-  vault folder itself, not a copy: Sync skips `.git`, and a mirror would drift.
+  vault folder itself.
+- **Git and Obsidian Sync are exclusive, per vault.** `git: off` vaults reach
+  other devices by Obsidian Sync; `git: on` vaults by git (clone, push, pull)
+  and stay out of Sync. Both at once moves every change twice, and Sync
+  skips `.git`, so another machine gets files with no history. setup-kb
+  refuses to start a fresh repo in a `git: on` vault that has no `.git`
+  (that's a vault that came by Sync).
 - **Outside edits get their own commit.** Changes the agent didn't make
-  (e.g. phone edits via Sync) are committed separately before an operation.
+  (e.g. the user's edits in Obsidian) are committed separately before an
+  operation.
 - **Agents commit, never push on their own.** Pushing is a `/push` skill run
   only on request; it never forces or merges. Last push time lives in
   untracked, per-machine `.kb-state`: a tracked file would leave the repo
@@ -37,7 +43,8 @@
 - **Remotes are opt-in** via `--github` (gh, private repo `kb-<name>`;
   implies git on).
 - **Handoff notes are project sources.** The handoff tool can keep its store
-  in a vault (`handoffs/`: live, tool-owned, gitignored, carried by Sync) and
+  in a vault (`handoffs/`: live, tool-owned, gitignored; a folder carried by
+  Sync, or in a `git: on` vault its own git repo) and
   files finished notes into `raw/handoffs/<project>/`, where the normal
   ingest finds them. Ingest keeps one `wiki/projects/` page per project;
   asks read it plus open notes.

@@ -13,9 +13,10 @@
 # KB_USER: the name the agent uses for you (default: first word of git user.name).
 # KB_ROOT: the kb folder (default: ~/Documents/knowhow). Refused if iCloud syncs it.
 # Safe to re-run: never overwrites existing files (only the git setting line changes).
+# Each vault moves between machines by git (git on) or Obsidian Sync (git off), not both.
 set -euo pipefail
 
-usage() { sed -n '2,15p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; exit "${1:-0}"; }
+usage() { sed -n '2,16p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; exit "${1:-0}"; }
 
 NAME="" URL="" GITHUB="" GH_REPO="" GIT_MODE=""
 while [[ $# -gt 0 ]]; do
@@ -148,11 +149,29 @@ else
 fi
 
 # --- vault -------------------------------------------------------------------
+# A git: on vault reaches other machines by git, never Obsidian Sync. One that
+# is here without .git came by Sync (which skips .git): don't start a second,
+# unrelated history for it.
+if [[ "$MODE" == on && -z "$GIT_MODE$URL" && -f "$VAULT/CLAUDE.md" && ! -d "$VAULT/.git" ]]; then
+  warn "$NAME has git: on but no .git here, so it probably came by Obsidian Sync."
+  printf '      %s\n' "A git: on vault moves by git, not Sync. Either:" \
+    "- move this copy aside and: setup-kb.sh $NAME --clone <its git url>" \
+    "- or keep it on Sync: setup-kb.sh $NAME --no-git (where its history lives)"
+  exit 1
+fi
 if [[ -n "$URL" ]]; then
   if [[ -e "$VAULT" ]]; then
     warn "$VAULT exists, not cloning"
   else
-    git clone -q "$URL" "$VAULT"
+    git clone -q "$URL" "$VAULT" 2>/dev/null || { warn "couldn't clone $URL"; exit 1; }
+    if ! git -C "$VAULT" rev-parse -q --verify HEAD >/dev/null; then
+      # the remote's default branch doesn't exist (e.g. a bare repo on master, pushed main)
+      b="$(git -C "$VAULT" for-each-ref --format='%(refname:lstrip=3)' refs/remotes/origin | grep -vx HEAD | grep -x main || true)"
+      [[ -n "$b" ]] || b="$(git -C "$VAULT" for-each-ref --format='%(refname:lstrip=3)' refs/remotes/origin | grep -vx HEAD | head -1)"
+      [[ -n "$b" ]] || { warn "$URL has no branches: nothing to clone (create the vault first)"; exit 1; }
+      git -C "$VAULT" checkout -q -B "$b" --track "origin/$b"
+    fi
+    [[ -f "$VAULT/CLAUDE.md" ]] || { warn "$URL isn't a kb vault (no CLAUDE.md); left it at ${VAULT#$HOME/}"; exit 1; }
     say "cloned $URL -> ${VAULT#$HOME/}"
   fi
 else
@@ -182,6 +201,7 @@ if [[ -n "$GIT_MODE" && "$CURRENT" != "$GIT_MODE" ]]; then
   echo "$TODAY | setup | git $GIT_MODE" >> "$VAULT/log.md"
   CHANGED=1
   say "git setting: $GIT_MODE"
+  [[ "$GIT_MODE" != on ]] || warn "git is how this vault reaches other machines now: take it out of Obsidian Sync"
 elif [[ -z "$CURRENT" && -f "$VAULT/CLAUDE.md" ]]; then
   warn "vault has no git setting; re-run with --git or --no-git to set one"
 fi
@@ -237,7 +257,11 @@ if [[ -n "$HAS_CLI" || -z "$HAS_APP" ]]; then
 else
   echo "  1. Drop files in $KB_ROOT/inbox/, then open $KB_ROOT in the Claude app (Code), \"ingest the inbox\""
 fi
-echo "  2. Obsidian → Open folder as vault → $VAULT  (optional; Obsidian Sync for other devices)"
+if [[ "$MODE" == on ]]; then
+  echo "  2. Obsidian → Open folder as vault → $VAULT  (optional, for reading; not Obsidian Sync: git moves this vault)"
+else
+  echo "  2. Obsidian → Open folder as vault → $VAULT  (optional; add it to Obsidian Sync for other devices)"
+fi
 if [[ "$MODE" != on ]]; then
   echo "  3. History: re-run with --git (local) or --github (backed up)"
 elif ! git -C "$VAULT" remote get-url origin >/dev/null 2>&1; then

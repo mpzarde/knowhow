@@ -47,8 +47,10 @@ questions; he rarely edits wiki pages himself.
 
 ## Settings
 - git: {{GIT_SETTING}}
-  `on`: commit after every operation and follow the Git rules in this file. `off`: no
-  git; just write files. This setting overrides any commit step elsewhere.
+  `on`: commit after every operation and follow the Git rules in this file;
+  git is also how this vault reaches other machines, so it isn't in Obsidian
+  Sync. `off`: no git; just write files (Obsidian Sync carries them).
+  This setting overrides any commit step elsewhere.
   Change it with `setup-kb.sh {{NAME}} --git` / `--no-git`, or when {{KB_USER}} asks.
 
 ## Projects
@@ -83,7 +85,7 @@ has `repo:` (the project), `branch:`, `created:` and `picked_up:`.
 
 ## Git (only when `git: on`)
 - **Before an operation**, check `git status`. Changes you didn't make (e.g.
-  edits from Obsidian on another device) get their own commit first:
+  {{KB_USER}}'s edits in Obsidian, files the handoff tool filed) get their own commit first:
   "Outside edits", staging those paths. Run the Boundaries secrets check on
   them; if anything looks like a credential, ask instead of committing.
 - **After an operation**, stage only the files you touched (`git add <paths>`,

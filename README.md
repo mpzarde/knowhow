@@ -4,12 +4,14 @@ Tools to set up a Claude-maintained knowledge base: LLM wikis (Karpathy
 pattern) split into domain-segregated vaults, with one place to ask across them.
 
 - **Vaults** hold one domain each (personal, a work org, family history...),
-  each with its own rules. Use Obsidian Sync to read them on other devices.
+  each with its own rules. Each reaches your other devices one way: Obsidian
+  Sync, or git. Not both.
 - **Claude maintains the wiki.** You drop sources in; Claude writes and links
   the pages and cites sources.
-- **Git history is opt-in, per vault.** With `git: on`, Claude commits after
-  every operation, so each ingest is one reviewable, revertible commit.
-  It pushes only when you ask.
+- **Git is opt-in, per vault.** With `git: on`, Claude commits after every
+  operation, so each ingest is one reviewable, revertible commit, and git
+  (push and pull) is how the vault moves between machines. It pushes only
+  when you ask. With `git: off` (the default), use Obsidian Sync.
 - **One entry point.** From `~/Documents/knowhow` you ask across every vault, and files you
   drop in `inbox/` are routed to the right vault.
 
@@ -127,12 +129,17 @@ Each vault's `CLAUDE.md` has a setting, `- git: on|off`. New vaults are off.
   (untracked, per machine), so "when did I last push?" and `/lint` can
   report it along with any unpushed commits.
 
-### With Obsidian Sync
-Git and Obsidian Sync can share a folder: Sync skips dot-folders such as
-`.git` and `.kb-state`. Sync carries the pages to your other devices; git
-keeps the history on the machine where Claude runs. Run Claude against a
-vault from one machine at a time, since Sync merges concurrent writes
-without asking.
+### Git or Obsidian Sync, not both
+Each vault uses one way to reach your other devices:
+- **`git: off`: Obsidian Sync.** Add the vault to Sync; history is Sync's
+  per-file version history.
+- **`git: on`: git.** Push from one machine, `--clone` (first time) or
+  `git pull` on the others. Keep the vault out of Obsidian Sync: Sync skips
+  `.git`, so it would carry the files without their history, and both
+  would be moving the same changes. Obsidian itself is fine for reading.
+
+Switching a vault from Sync to git: remove it from Sync, then
+`setup-kb.sh <name> --git` (or `--github`).
 
 ## Remotes
 
@@ -150,13 +157,11 @@ git clone https://github.com/mpzarde/knowhow.git ~/projects/knowhow
 ~/projects/knowhow/bin/setup-kb.sh acme --clone <acme-vault-url>
 ```
 
-Vaults that reach the machine by Obsidian Sync instead: once Sync has
-brought them into `~/Documents/knowhow`, run `setup-kb.sh <name>` for each.
-Sync skips dotfiles, so this puts back what it leaves out (the vault's
-`.claude/skills/`, `.gitignore`) and the router; it changes nothing else.
-For a `git: on` vault it also starts a git repo on this machine, separate
-from the other machine's history; keep running Claude on that vault from
-one machine (see [With Obsidian Sync](#with-obsidian-sync)).
+That's for `git: on` vaults. Vaults on Obsidian Sync (`git: off`): once
+Sync has brought them into `~/Documents/knowhow`, run `setup-kb.sh <name>`
+for each. Sync skips dotfiles, so this puts back what it leaves out (the
+vault's `.claude/skills/`, `.gitignore`) and the router; it changes nothing
+else.
 
 ## Handoffs
 
@@ -165,8 +170,9 @@ coding agents as short notes. Keep its store in a vault
 (`handoff init --kb <vault>`) and each finished note is filed into that
 vault's `raw/handoffs/`; ingest keeps a page per project in `wiki/projects/`,
 and you can ask "what's the state of <project>?" from `~/Documents/knowhow`.
-Live notes in `<vault>/handoffs/` travel with Obsidian Sync and are
-gitignored.
+Live notes in `<vault>/handoffs/` travel the way the vault does: with
+Obsidian Sync, or for a `git: on` vault as their own git repo (the vault's
+git ignores `handoffs/`).
 
 ## Good to know
 - **Slash commands are per vault (accepted gap).** `/ingest`, `/ask` and
